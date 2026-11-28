@@ -53,7 +53,7 @@ function Home() {
       </div>
       {view === 'map' && (
         <>
-          <MapView center={center} markers={markers} height={360} onMarkerClick={(m) => setSelected(visible.find((g) => g.id === m.gameId))} />
+          <MapView center={center} markers={markers} height={360} bleed onMarkerClick={(m) => setSelected(visible.find((g) => g.id === m.gameId))} />
           <p className="muted small">灰 = 还差人成局 · 绿 = 已成局 · 橙 = 正在踢、可接波加入。点地图上的点看球局简卡。</p>
           {selected && (
             <div className="card game-card" onClick={() => nav('/game/' + selected.id)}>
@@ -71,7 +71,7 @@ function Home() {
             <div className="row"><b>{g.location.name}</b><span className={'tag ' + PHASE_META[phase].cls}>{PHASE_META[phase].text}</span></div>
             <div className="muted">{fmtTime(g.startTime)} · {g.teamSize}人制 · 发起人 {g.organizerNickname}</div>
             <div className="progress"><i style={{ width: pct + '%' }} /></div>
-            <div className="muted">确定报名 {g.stats.confirmedCount} / 门槛 {g.stats.threshold} 人 · 观望 {g.stats.watchingCount} 人 · 已到场 {g.stats.arrivedCount} 人 · {g.stats.formed ? '已成局' : '还差 ' + Math.max(0, g.stats.threshold - g.stats.confirmedCount) + ' 人成局'}</div>
+            <div className="game-status">{g.stats.formed ? '已成局' : '还差 ' + Math.max(0, g.stats.threshold - g.stats.confirmedCount) + ' 人成局'} <span className="muted">· 确定 {g.stats.confirmedCount}/{g.stats.threshold} 人 · 观望 {g.stats.watchingCount} 人 · 已到场 {g.stats.arrivedCount} 人</span></div>
             {g.note && <div className="muted">{g.note}</div>}
           </div>
         )
@@ -221,25 +221,29 @@ function GameDetail({ gameId }) {
         <div><b>{game.stats.confirmedCount}</b><span>确定报名</span></div>
       </div>
       <div className="progress"><i style={{ width: Math.min(100, Math.round((game.stats.confirmedCount / Math.max(1, game.stats.threshold)) * 100)) + '%' }} /></div>
-      <p className="muted">观望 {game.stats.watchingCount} 人（不计成局）· 还有 {notArrived} 人未到（只报人数，不显示位置）· 结算时刻 {fmtTime(rules.settleAtOf(game))}</p>
-
-      <MapView center={{ lat: game.location.latitude, lng: game.location.longitude }} circle={{ lat: game.location.latitude, lng: game.location.longitude, radius: game.fenceRadiusMeters || 500 }} markers={[{ lat: game.location.latitude, lng: game.location.longitude, color: '#1a7f4b', label: '已到场 ' + game.stats.arrivedCount + ' 人' }]} height={300} />
-      <p className="muted small">到场地图：以球场为中心、500 米签到围栏圈；已到场头像聚合在球场点，未到场人员不显示实时位置。</p>
-
-      <div className="btn-row">
-        {myState !== 'confirmed' && <button className="btn primary" onClick={() => doSignup('confirmed')}>确定报名</button>}
-        {myState !== 'watching' && myState !== 'confirmed' && <button className="btn" onClick={() => doSignup('watching')}>观望</button>}
-        {myState === 'watching' && <button className="btn" onClick={() => doSignup('confirmed')}>观望转确定报名</button>}
-        {(myState === 'confirmed' || myState === 'watching') && <button className="btn danger" onClick={() => { store.cancelSignup(gameId, me); setMsg('已取消报名。结算前任何时间取消都不算鸽。'); refresh() }}>取消报名</button>}
-        {myState === 'cancelled' && <button className="btn" onClick={() => doSignup('confirmed')}>重新报名</button>}
+      <div className="card action-zone">
+        <div className="row"><b>我的状态</b><span>{myState === 'confirmed' ? '确定报名' : myState === 'watching' ? '观望中' : myState === 'cancelled' ? '已取消报名' : '还没报名'}</span></div>
+        <div className="btn-row">
+          {myState !== 'confirmed' && myState !== 'watching' && myState !== 'cancelled' && <button className="btn primary" onClick={() => doSignup('confirmed')}>确定报名</button>}
+          {myState !== 'confirmed' && myState !== 'watching' && myState !== 'cancelled' && <button className="btn" onClick={() => doSignup('watching')}>观望</button>}
+          {myState === 'watching' && <button className="btn primary" onClick={() => doSignup('confirmed')}>观望转确定报名</button>}
+          {myState === 'confirmed' && checkinOpen && <button className="btn primary" onClick={doCheckinReal}>用我的真实位置签到</button>}
+          {(myState === 'confirmed' || myState === 'watching') && <button className="btn danger" onClick={() => { store.cancelSignup(gameId, me); setMsg('已取消报名。结算前任何时间取消都不算鸽。'); refresh() }}>取消报名</button>}
+          {myState === 'cancelled' && <button className="btn primary" onClick={() => doSignup('confirmed')}>重新报名</button>}
+        </div>
+        {myState === 'confirmed' && !checkinOpen && <p className="muted small">签到 {fmtTime(game.startTime - rules.CHECKIN_OPEN_BEFORE_MS)} 开启，到时来这里签到。</p>}
       </div>
       {conflict && myState !== 'confirmed' && <p className="warn-text">提醒：你已报了 {conflict.location.name}（{fmtTime(conflict.startTime)}），时间重叠，报这场前建议先取消那场。</p>}
+      <p className="muted">观望 {game.stats.watchingCount} 人（不计成局）· 还有 {notArrived} 人未到（只报人数，不显示位置）· 结算时刻 {fmtTime(rules.settleAtOf(game))}</p>
+
+      <MapView center={{ lat: game.location.latitude, lng: game.location.longitude }} circle={{ lat: game.location.latitude, lng: game.location.longitude, radius: game.fenceRadiusMeters || 500 }} markers={[{ lat: game.location.latitude, lng: game.location.longitude, color: '#1a7f4b', label: '已到场 ' + game.stats.arrivedCount + ' 人' }]} height={300} bleed />
+      <p className="muted small">到场地图：以球场为中心、500 米签到围栏圈；已到场头像聚合在球场点，未到场人员不显示实时位置。</p>
 
       <div className="card">
         <h3>签到</h3>
         <p className="muted">签到窗口：开球前 1 小时开启，到结算时刻（开球+4 小时）关闭。现在{checkinOpen ? '已开启' : '未开启（' + fmtTime(game.startTime - rules.CHECKIN_OPEN_BEFORE_MS) + ' 开启）'}。围栏内打开页面就自动签到，只在那一刻取一次位置，不后台追踪。没报名的空降到现场也可直接签到（计到场、不计守约）。</p>
         <div className="btn-row">
-          <button className="btn primary" onClick={doCheckinReal}>用我的真实位置签到</button>
+          <button className="btn" onClick={doCheckinReal}>用我的真实位置签到</button>
           <button className="btn" onClick={() => goCheckin({ latitude: game.location.latitude, longitude: game.location.longitude }, '球场演示位置')}>用球场演示位置签到</button>
         </div>
       </div>
@@ -247,7 +251,7 @@ function GameDetail({ gameId }) {
       <h3>接波队列（按签到到场顺序组队）</h3>
       {teams.teams.length === 0 && <div className="card empty">还没人到场。先到先踢。</div>}
       {teams.teams.map((t) => (
-        <div key={t.index} className="card">
+        <div key={t.index} className="card team-card">
           <div className="row"><b>第 {t.index} 队</b><span className="tag tag-green">{TEAM_STATUS[t.status]}</span></div>
           <div>{t.members.map((m) => m.nickname).join('、') || '—'}</div>
           {!t.isFull && <div className="muted">组队中：{t.size}/{game.teamSize}，还差 {t.needed} 人满队</div>}
@@ -255,12 +259,14 @@ function GameDetail({ gameId }) {
       ))}
 
       <h3>报名名单</h3>
+      <div className="roster-list">
       {(game.signupList || []).filter((s) => s.status !== 'cancelled').map((s) => (
-        <div key={s.id} className="card row">
+        <div key={s.id} className="roster-row">
           <span><b>{s.nickname}</b> {s.type === 'watching' ? '· 观望' : '· 确定报名'}{arrivedIds.has(s.userId) ? ' · 已到场' : ''}</span>
           {s.pigeon.label && <span className="tag tag-red">{s.pigeon.label}</span>}
         </div>
       ))}
+      </div>
 
       <div className="btn-row">
         <button className="btn" onClick={() => openShare('recruit')}>分享招募卡</button>

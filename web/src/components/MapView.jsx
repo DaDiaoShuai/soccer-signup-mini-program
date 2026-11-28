@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 
-export default function MapView({ center, markers = [], circle = null, height = 320, onMarkerClick }) {
+export default function MapView({ center, markers = [], circle = null, height = 320, bleed = false, onMarkerClick }) {
   const elRef = useRef(null)
   const mapRef = useRef(null)
   useEffect(() => {
@@ -32,5 +32,5 @@ export default function MapView({ center, markers = [], circle = null, height = 
       map.setView([center.lat, center.lng], 14)
     }
   }, [markers, circle, center, onMarkerClick])
-  return <div ref={elRef} style={{ height, width: '100%', borderRadius: 12, overflow: 'hidden', border: '1px solid var(--line, #e5e7eb)' }} />
+  return <div ref={elRef} style={{ height, width: '100%', borderRadius: bleed ? 0 : 12, overflow: 'hidden', border: bleed ? '0' : '1px solid var(--line, #e5e7eb)', marginInline: bleed ? -16 : 0 }} />
 }
