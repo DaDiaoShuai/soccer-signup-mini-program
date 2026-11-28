@@ -45,7 +45,7 @@ function Home() {
       <div className="hero">
         <h2>今天这场，到底能不能踢成？</h2>
         <p className="muted">已报名、已到场分开计数。只要点了取消就不算鸽；报名了不吭声直接消失，才算鸽。</p>
-        <button className="btn primary" onClick={() => nav('/create')}>＋ 发起球局</button>
+        <button className="btn primary btn-icon" onClick={() => nav('/create')}><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" vectorEffect="non-scaling-stroke" /></svg> 发起球局</button>
       </div>
       <div className="seg">
         <button className={view === 'list' ? 'on' : ''} onClick={() => setView('list')}>列表</button>
