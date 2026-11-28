@@ -199,3 +199,7 @@ PRD 8.2 的 8 个页面全部落地并统一视觉（共享样式在 `miniprogra
 ## 仓库说明：地图标记图标暂未入库
 
 `miniprogram/assets/` 下的 4 个地图标记图标（`marker-grey.png`、`marker-green.png`、`marker-orange.png`、`marker-red.png`）是二进制文件，受首次提交通道限制**暂未入库**，代码中的引用路径（`/assets/marker-*.png`）保持不变。这 4 个文件在开发环境本地是存在的；新克隆本仓库后，地图标记图标会缺失，需要先补齐这 4 个文件（从开发环境拷贝，或按灰/绿/橙/红四色定位针样式重新生成同名文件放回 `miniprogram/assets/`），再导入微信开发者工具运行。后续会通过常规 git 推送把图标补传进仓库。
+
+## Web 应用（2026-11-28 新增）
+
+小程序线卡在支付宝云免费空间开通认证失败，改走 Web 应用：代码在 `web/`（React 19 + Vite + Leaflet，数据存浏览器 localStorage，不依赖 uniCloud），8 个页面与全部定版规则全量转换，规则引擎逐字移植自 `miniprogram/utils/rules.js`。本地：`cd web && npm install && npm run dev`；测试：`npm test`（PRD 8 条验收用例）；部署：Vercel，根目录 `web/`，构建 `npm run build`，输出 `dist/`。Astryx 未接入（包带 postinstall 脚本被执行风险检查拦下，改用自写 CSS）。

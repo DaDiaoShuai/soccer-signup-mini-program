@@ -1,0 +1,22 @@
+{
+  "name": "soccer-signup-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "踢球报名 Web 应用：小程序 8 页 + 全部定版规则的 Web 转换，数据存浏览器 localStorage，地图用 Leaflet，签到用浏览器定位。（注：Astryx 包因带 postinstall 脚本被执行风险检查拦下，本版未接入，样式为自写 CSS；后续如需接入再定）",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/rules.test.mjs"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^6.3.5"
+  }
+}
