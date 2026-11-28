@@ -1,5 +1,8 @@
 // 踢球报名 Web 应用：首页 / 发起 / 球局详情（含到场地图、接波队列、发起人管理、分享卡）。
+// 视觉按小程序 app.wxss / app.json：绿顶栏、底部 TabBar、白卡 8px、灰底输入；组件用 antd-mobile（主色 #1a7f4b）。
 import { useEffect, useMemo, useState } from 'react'
+import { Button, CapsuleTabs, Dialog, Input, ProgressBar, Selector, TabBar, Tag, TextArea } from 'antd-mobile'
+import { AddCircleOutline, AppOutline, BellOutline, UnorderedListOutline, UserOutline } from 'antd-mobile-icons'
 import * as store from './lib/store.js'
 import * as rules from './lib/rules.js'
 import { fmtTime, fmtClock, fmtDateInput, phaseOf, PHASE_META, shareText } from './lib/format.js'
@@ -17,6 +20,7 @@ function parseRoute(hash) {
   const parts = path.split('/').filter(Boolean)
   return { parts, query: new URLSearchParams(qs || '') }
 }
+const TAG_COLOR = { 'tag-grey': 'default', 'tag-green': 'success', 'tag-orange': 'warning' }
 
 function UserSwitcher() {
   const [me, setMe] = useState(store.getCurrentUserId())
@@ -45,19 +49,19 @@ function Home() {
       <div className="hero">
         <h2>今天这场，到底能不能踢成？</h2>
         <p className="muted">已报名、已到场分开计数。只要点了取消就不算鸽；报名了不吭声直接消失，才算鸽。</p>
-        <button className="btn primary btn-icon" onClick={() => nav('/create')}><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" vectorEffect="non-scaling-stroke" /></svg> 发起球局</button>
+        <Button color="primary" size="large" block style={{ paddingInlineStart: 10 }} onClick={() => nav('/create')}><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true" style={{ width: '1em', height: '1em', verticalAlign: '-0.125em', marginRight: 4 }}><path d="M12 5v14M5 12h14" vectorEffect="non-scaling-stroke" /></svg> 发起球局</Button>
       </div>
-      <div className="seg">
-        <button className={view === 'list' ? 'on' : ''} onClick={() => setView('list')}>列表</button>
-        <button className={view === 'map' ? 'on' : ''} onClick={() => setView('map')}>发现地图</button>
-      </div>
+      <CapsuleTabs activeKey={view} onChange={(k) => setView(k)}>
+        <CapsuleTabs.Tab title="列表" key="list" />
+        <CapsuleTabs.Tab title="发现地图" key="map" />
+      </CapsuleTabs>
       {view === 'map' && (
         <>
           <MapView center={center} markers={markers} height={360} bleed onMarkerClick={(m) => setSelected(visible.find((g) => g.id === m.gameId))} />
           <p className="muted small">灰 = 还差人成局 · 绿 = 已成局 · 橙 = 正在踢、可接波加入。点地图上的点看球局简卡。</p>
           {selected && (
             <div className="card game-card" onClick={() => nav('/game/' + selected.id)}>
-              <div className="row"><b>{selected.location.name}</b><span className={'tag ' + PHASE_META[phaseOf(selected, now)].cls}>{PHASE_META[phaseOf(selected, now)].text}</span></div>
+              <div className="row"><b>{selected.location.name}</b><Tag color={TAG_COLOR[PHASE_META[phaseOf(selected, now)].cls]}>{PHASE_META[phaseOf(selected, now)].text}</Tag></div>
               <div className="muted">{fmtTime(selected.startTime)} · {selected.teamSize}人制 · 确定 {selected.stats.confirmedCount} 人（门槛 {selected.stats.threshold}）· 已到场 {selected.stats.arrivedCount} 人</div>
             </div>
           )}
@@ -68,9 +72,9 @@ function Home() {
         const pct = Math.min(100, Math.round((g.stats.confirmedCount / Math.max(1, g.stats.threshold)) * 100))
         return (
           <div key={g.id} className="card game-card" onClick={() => nav('/game/' + g.id)}>
-            <div className="row"><b>{g.location.name}</b><span className={'tag ' + PHASE_META[phase].cls}>{PHASE_META[phase].text}</span></div>
+            <div className="row"><b>{g.location.name}</b><Tag color={TAG_COLOR[PHASE_META[phase].cls]}>{PHASE_META[phase].text}</Tag></div>
             <div className="muted">{fmtTime(g.startTime)} · {g.teamSize}人制 · 发起人 {g.organizerNickname}</div>
-            <div className="progress"><i style={{ width: pct + '%' }} /></div>
+            <div className="progress-wrap"><ProgressBar percent={pct} /></div>
             <div className="game-status">{g.stats.formed ? '已成局' : '还差 ' + Math.max(0, g.stats.threshold - g.stats.confirmedCount) + ' 人成局'} <span className="muted">· 确定 {g.stats.confirmedCount}/{g.stats.threshold} 人 · 观望 {g.stats.watchingCount} 人 · 已到场 {g.stats.arrivedCount} 人</span></div>
             {g.note && <div className="muted">{g.note}</div>}
           </div>
@@ -114,7 +118,7 @@ function Create() {
       <p className="muted small">四步：地点 → 时间 → 赛制 → 确认。提交时先查重：同一球场且与原局开球时间相差 ≤2 小时就合并，不会静默另开一场。</p>
       <div className="card form">
         <label>球场<select value={venueIdx} onChange={(e) => pickVenue(Number(e.target.value))}>{venues.map((v, i) => <option key={v.poiId} value={i}>{v.name}</option>)}</select></label>
-        <label>球场名称<input value={venueName} onChange={(e) => setVenueName(e.target.value)} /></label>
+        <label>球场名称<Input value={venueName} onChange={(v) => setVenueName(v)} clearable /></label>
         <div className="row2">
           <label>纬度<input value={lat} onChange={(e) => setLat(e.target.value)} inputMode="decimal" /></label>
           <label>经度<input value={lng} onChange={(e) => setLng(e.target.value)} inputMode="decimal" /></label>
@@ -123,19 +127,19 @@ function Create() {
           <label>日期<input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
           <label>开球时间<input type="time" value={time} onChange={(e) => setTime(e.target.value)} /></label>
         </div>
-        <label>赛制（每队人数）<select value={teamSize} onChange={(e) => setTeamSize(Number(e.target.value))}>
-          <option value={5}>5 人制</option><option value={8}>8 人制</option><option value={11}>11 人制</option><option value={0}>自定义</option>
-        </select></label>
+        <label>赛制（每队人数）<Selector options={[{ label: '5 人制', value: 5 }, { label: '8 人制', value: 8 }, { label: '11 人制', value: 11 }, { label: '自定义', value: 0 }]} value={[teamSize]} onChange={(v) => setTeamSize(v[0])} /></label>
         {teamSize === 0 && <label>自定义每队人数<input value={customSize} onChange={(e) => setCustomSize(e.target.value)} inputMode="numeric" placeholder="例如 6" /></label>}
-        <label>备注<textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} placeholder="球衣颜色、费用、集合点…" /></label>
+        <label>备注<TextArea value={note} onChange={(v) => setNote(v)} rows={2} placeholder="球衣颜色、费用、集合点…" /></label>
         {msg && <p>{msg}</p>}
-        <button className="btn primary" onClick={submit}>确认发起</button>
+        <Button color="primary" size="large" block onClick={submit}>确认发起</Button>
       </div>
       {mergeTip && (
         <div className="card warn">
           <p>{mergeTip.text}</p>
-          <button className="btn primary" onClick={() => { store.signup(mergeTip.gameId, store.getCurrentUserId(), 'confirmed'); nav('/game/' + mergeTip.gameId) }}>加入这场</button>
-          <button className="btn" onClick={() => setMergeTip(null)}>放弃发起</button>
+          <div className="btn-row">
+            <Button color="primary" onClick={() => { store.signup(mergeTip.gameId, store.getCurrentUserId(), 'confirmed'); nav('/game/' + mergeTip.gameId) }}>加入这场</Button>
+            <Button onClick={() => setMergeTip(null)}>放弃发起</Button>
+          </div>
         </div>
       )}
     </div>
@@ -173,7 +177,12 @@ function GameDetail({ gameId }) {
   })()
   const doSignup = (type) => {
     if (type === 'confirmed' && conflict) {
-      if (!window.confirm(`你已报了另一场时间重叠的局（${conflict.location.name} ${fmtTime(conflict.startTime)}），先取消前一场再报这场更稳妥。确定还要报这场吗？`)) return
+      Dialog.confirm({
+        content: `你已报了另一场时间重叠的局（${conflict.location.name} ${fmtTime(conflict.startTime)}），先取消前一场再报这场更稳妥。确定还要报这场吗？`,
+        confirmText: '确定报名', cancelText: '再想想',
+        onConfirm: () => { store.signup(gameId, me, type); refresh() },
+      })
+      return
     }
     store.signup(gameId, me, type); refresh()
   }
@@ -220,16 +229,16 @@ function GameDetail({ gameId }) {
         <div><b>{teams.neededForNextTeam}</b><span>下一队还差</span></div>
         <div><b>{game.stats.confirmedCount}</b><span>确定报名</span></div>
       </div>
-      <div className="progress"><i style={{ width: Math.min(100, Math.round((game.stats.confirmedCount / Math.max(1, game.stats.threshold)) * 100)) + '%' }} /></div>
+      <div className="progress-wrap"><ProgressBar percent={Math.min(100, Math.round((game.stats.confirmedCount / Math.max(1, game.stats.threshold)) * 100))} /></div>
       <div className="card action-zone">
         <div className="row"><b>我的状态</b><span>{myState === 'confirmed' ? '确定报名' : myState === 'watching' ? '观望中' : myState === 'cancelled' ? '已取消报名' : '还没报名'}</span></div>
         <div className="btn-row">
-          {myState !== 'confirmed' && myState !== 'watching' && myState !== 'cancelled' && <button className="btn primary" onClick={() => doSignup('confirmed')}>确定报名</button>}
-          {myState !== 'confirmed' && myState !== 'watching' && myState !== 'cancelled' && <button className="btn" onClick={() => doSignup('watching')}>观望</button>}
-          {myState === 'watching' && <button className="btn primary" onClick={() => doSignup('confirmed')}>观望转确定报名</button>}
-          {myState === 'confirmed' && checkinOpen && <button className="btn primary" onClick={doCheckinReal}>用我的真实位置签到</button>}
-          {(myState === 'confirmed' || myState === 'watching') && <button className="btn danger" onClick={() => { store.cancelSignup(gameId, me); setMsg('已取消报名。结算前任何时间取消都不算鸽。'); refresh() }}>取消报名</button>}
-          {myState === 'cancelled' && <button className="btn primary" onClick={() => doSignup('confirmed')}>重新报名</button>}
+          {myState !== 'confirmed' && myState !== 'watching' && myState !== 'cancelled' && <Button color="primary" size="large" onClick={() => doSignup('confirmed')}>确定报名</Button>}
+          {myState !== 'confirmed' && myState !== 'watching' && myState !== 'cancelled' && <Button onClick={() => doSignup('watching')}>观望</Button>}
+          {myState === 'watching' && <Button color="primary" size="large" onClick={() => doSignup('confirmed')}>观望转确定报名</Button>}
+          {myState === 'confirmed' && checkinOpen && <Button color="primary" size="large" onClick={doCheckinReal}>用我的真实位置签到</Button>}
+          {(myState === 'confirmed' || myState === 'watching') && <Button color="danger" fill="outline" onClick={() => { store.cancelSignup(gameId, me); setMsg('已取消报名。结算前任何时间取消都不算鸽。'); refresh() }}>取消报名</Button>}
+          {myState === 'cancelled' && <Button color="primary" size="large" onClick={() => doSignup('confirmed')}>重新报名</Button>}
         </div>
         {myState === 'confirmed' && !checkinOpen && <p className="muted small">签到 {fmtTime(game.startTime - rules.CHECKIN_OPEN_BEFORE_MS)} 开启，到时来这里签到。</p>}
       </div>
@@ -243,8 +252,8 @@ function GameDetail({ gameId }) {
         <h3>签到</h3>
         <p className="muted">签到窗口：开球前 1 小时开启，到结算时刻（开球+4 小时）关闭。现在{checkinOpen ? '已开启' : '未开启（' + fmtTime(game.startTime - rules.CHECKIN_OPEN_BEFORE_MS) + ' 开启）'}。围栏内打开页面就自动签到，只在那一刻取一次位置，不后台追踪。没报名的空降到现场也可直接签到（计到场、不计守约）。</p>
         <div className="btn-row">
-          <button className="btn" onClick={doCheckinReal}>用我的真实位置签到</button>
-          <button className="btn" onClick={() => goCheckin({ latitude: game.location.latitude, longitude: game.location.longitude }, '球场演示位置')}>用球场演示位置签到</button>
+          <Button onClick={doCheckinReal}>用我的真实位置签到</Button>
+          <Button onClick={() => goCheckin({ latitude: game.location.latitude, longitude: game.location.longitude }, '球场演示位置')}>用球场演示位置签到</Button>
         </div>
       </div>
 
@@ -252,7 +261,7 @@ function GameDetail({ gameId }) {
       {teams.teams.length === 0 && <div className="card empty">还没人到场。先到先踢。</div>}
       {teams.teams.map((t) => (
         <div key={t.index} className="card team-card">
-          <div className="row"><b>第 {t.index} 队</b><span className="tag tag-green">{TEAM_STATUS[t.status]}</span></div>
+          <div className="row"><b>第 {t.index} 队</b><Tag color="success">{TEAM_STATUS[t.status]}</Tag></div>
           <div>{t.members.map((m) => m.nickname).join('、') || '—'}</div>
           {!t.isFull && <div className="muted">组队中：{t.size}/{game.teamSize}，还差 {t.needed} 人满队</div>}
         </div>
@@ -263,20 +272,22 @@ function GameDetail({ gameId }) {
       {(game.signupList || []).filter((s) => s.status !== 'cancelled').map((s) => (
         <div key={s.id} className="roster-row">
           <span><b>{s.nickname}</b> {s.type === 'watching' ? '· 观望' : '· 确定报名'}{arrivedIds.has(s.userId) ? ' · 已到场' : ''}</span>
-          {s.pigeon.label && <span className="tag tag-red">{s.pigeon.label}</span>}
+          {s.pigeon.label && <Tag color="danger">{s.pigeon.label}</Tag>}
         </div>
       ))}
       </div>
 
       <div className="btn-row">
-        <button className="btn" onClick={() => openShare('recruit')}>分享招募卡</button>
-        <button className="btn" onClick={() => openShare('live')}>分享实况卡</button>
+        <Button onClick={() => openShare('recruit')}>分享招募卡</Button>
+        <Button onClick={() => openShare('live')}>分享实况卡</Button>
       </div>
       {share && (
         <div className="card share-card">
           <pre>{share.text}</pre>
-          <button className="btn primary" onClick={copyShare}>复制分享卡</button>
-          <button className="btn" onClick={() => setShare(null)}>收起</button>
+          <div className="btn-row">
+            <Button color="primary" onClick={copyShare}>复制分享卡</Button>
+            <Button onClick={() => setShare(null)}>收起</Button>
+          </div>
         </div>
       )}
 
@@ -284,18 +295,20 @@ function GameDetail({ gameId }) {
         <div className="card">
           <h3>发起人管理</h3>
           <p className="muted small">你不能手动给任何人记鸽（鸽只能由系统在结算时产生），只有撤销权。签到开启后时间与地点锁定，只能改备注{locked ? '（现在已锁定）' : ''}。</p>
-          {!edit ? <button className="btn" onClick={() => { setEdit(true); setEditNote(game.note || ''); setEditTeamSize(game.teamSize) }}>修改本场</button> : (
+          {!edit ? <Button onClick={() => { setEdit(true); setEditNote(game.note || ''); setEditTeamSize(game.teamSize) }}>修改本场</Button> : (
             <div className="form">
-              <label>备注<textarea value={editNote} onChange={(e) => setEditNote(e.target.value)} rows={2} /></label>
+              <label>备注<TextArea value={editNote} onChange={(v) => setEditNote(v)} rows={2} /></label>
               <label>赛制（每队人数）<input value={editTeamSize} onChange={(e) => setEditTeamSize(Number(e.target.value))} inputMode="numeric" /></label>
-              <button className="btn primary" onClick={() => { const r = store.updateGame(gameId, { note: editNote, teamSize: editTeamSize }); if (r.ok) { setEdit(false); setMsg('已修改。'); refresh() } else setMsg('修改失败：' + (r.message || r.error)) }}>保存修改</button>
-              <button className="btn" onClick={() => setEdit(false)}>取消</button>
+              <div className="btn-row">
+                <Button color="primary" onClick={() => { const r = store.updateGame(gameId, { note: editNote, teamSize: editTeamSize }); if (r.ok) { setEdit(false); setMsg('已修改。'); refresh() } else setMsg('修改失败：' + (r.message || r.error)) }}>保存修改</Button>
+                <Button onClick={() => setEdit(false)}>取消</Button>
+              </div>
             </div>
           )}
           <div className="btn-row">
-            <button className="btn" onClick={() => { const r = store.endGame(gameId); if (r.ok) { setMsg('已提前结束：报名与签到入口关闭，但结算仍等开球+4 小时。'); refresh() } }}>提前结束球局</button>
-            <button className="btn danger" onClick={() => { if (window.confirm('取消整场会通知全员，本场所有报名免鸽。确定取消吗？')) { store.cancelGame(gameId); setMsg('整场已取消，全员免鸽。'); refresh() } }}>取消整场</button>
-            <button className="btn danger" onClick={() => { if (window.confirm('退出后由最早确定报名的人接任发起人；无人报名则整场取消。确定退出吗？')) { const r = store.exitOrganizer(gameId); setMsg(r.cancelled ? '无人接任，整场已取消。' : '已退出，发起人已转交给最早确定报名的人。'); refresh() } }}>仅我退出（转交发起人）</button>
+            <Button onClick={() => { const r = store.endGame(gameId); if (r.ok) { setMsg('已提前结束：报名与签到入口关闭，但结算仍等开球+4 小时。'); refresh() } }}>提前结束球局</Button>
+            <Button color="danger" fill="outline" onClick={() => Dialog.confirm({ content: '取消整场会通知全员，本场所有报名免鸽。确定取消吗？', confirmText: '确定取消', cancelText: '再想想', onConfirm: () => { store.cancelGame(gameId); setMsg('整场已取消，全员免鸽。'); refresh() } })}>取消整场</Button>
+            <Button color="danger" fill="outline" onClick={() => Dialog.confirm({ content: '退出后由最早确定报名的人接任发起人；无人报名则整场取消。确定退出吗？', confirmText: '确定退出', cancelText: '再想想', onConfirm: () => { const r = store.exitOrganizer(gameId); setMsg(r.cancelled ? '无人接任，整场已取消。' : '已退出，发起人已转交给最早确定报名的人。'); refresh() } })}>仅我退出（转交发起人）</Button>
           </div>
           <h4>代签（发起人代签，留痕）</h4>
           <div className="row2">
@@ -303,9 +316,9 @@ function GameDetail({ gameId }) {
               <option value="">选一个未到场报名人…</option>
               {unarrivedConfirmed.map((s) => <option key={s.userId} value={s.userId}>{s.nickname}</option>)}
             </select>
-            <input value={proxyReason} onChange={(e) => setProxyReason(e.target.value)} placeholder="代签原因（手机没电/定位异常…）" />
+            <Input value={proxyReason} onChange={(v) => setProxyReason(v)} placeholder="代签原因（手机没电/定位异常…）" clearable />
           </div>
-          <button className="btn" onClick={doProxy}>代签</button>
+          <Button onClick={doProxy}>代签</Button>
           <AppealsBox gameId={gameId} onDone={refresh} />
         </div>
       )}
@@ -327,10 +340,10 @@ function AppealsBox({ gameId, onDone }) {
         <div key={a.id} className="card">
           <div><b>{a.nickname}</b>：{a.reason}</div>
           <div className="muted">{fmtTime(a.createdAt)}</div>
-          <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="裁决说明（撤销时必填理由，留痕）" />
+          <Input value={note} onChange={(v) => setNote(v)} placeholder="裁决说明（撤销时必填理由，留痕）" clearable />
           <div className="btn-row">
-            <button className="btn primary" onClick={() => { const r = store.resolveAppeal(a.id, true, note.trim() || a.reason); if (r.ok) { setList(store.listAppeals(gameId)); onDone() } }}>通过并撤销鸽记录</button>
-            <button className="btn danger" onClick={() => { const r = store.resolveAppeal(a.id, false, note.trim()); if (r.ok) { setList(store.listAppeals(gameId)); onDone() } }}>驳回</button>
+            <Button color="primary" onClick={() => { const r = store.resolveAppeal(a.id, true, note.trim() || a.reason); if (r.ok) { setList(store.listAppeals(gameId)); onDone() } }}>通过并撤销鸽记录</Button>
+            <Button color="danger" fill="outline" onClick={() => { const r = store.resolveAppeal(a.id, false, note.trim()); if (r.ok) { setList(store.listAppeals(gameId)); onDone() } }}>驳回</Button>
           </div>
         </div>
       ))}
@@ -354,24 +367,28 @@ export default function App() {
   else if (parts[0] === 'notice') body = <Notice />
   else body = <Home />
   const unread = store.listNotifications().filter((n) => !n.read).length
+  // 底部 TabBar 的激活项：详情/签到归首页，申诉归我的
+  const tabKey = parts.length === 0 ? '/' : parts[0] === 'game' || parts[0] === 'checkin' ? '/' : parts[0] === 'appeal' ? '/profile' : '/' + parts[0]
   return (
     <div className="app">
       <header className="topbar">
         <div className="brand" onClick={() => nav('/')}>⚽ 踢球报名</div>
         <UserSwitcher />
       </header>
-      <nav className="tabs">
-        <button onClick={() => nav('/')}>首页</button>
-        <button onClick={() => nav('/create')}>发起</button>
-        <button onClick={() => nav('/my')}>我的球局</button>
-        <button onClick={() => nav('/notice')}>消息{unread ? ` (${unread})` : ''}</button>
-        <button onClick={() => nav('/profile')}>我的</button>
-      </nav>
       <main>{body}</main>
       <footer className="footer">
         <span>数据只存在本浏览器 localStorage，不依赖后端。演示数据可一键恢复。</span>
-        <button className="btn small" onClick={() => { if (window.confirm('恢复到种子演示数据？你在本机做的所有改动都会丢掉。')) { store.resetDemo(); window.location.hash = '#/'; window.location.reload() } }}>恢复演示数据</button>
+        <Button size="small" onClick={() => Dialog.confirm({ content: '恢复到种子演示数据？你在本机做的所有改动都会丢掉。', confirmText: '恢复', cancelText: '取消', onConfirm: () => { store.resetDemo(); window.location.hash = '#/'; window.location.reload() } })}>恢复演示数据</Button>
       </footer>
+      <div className="tabbar">
+        <TabBar activeKey={tabKey} onChange={(k) => nav(k)} safeArea>
+          <TabBar.Item key="/" title="首页" icon={<AppOutline />} />
+          <TabBar.Item key="/create" title="发起" icon={<AddCircleOutline />} />
+          <TabBar.Item key="/my" title="我的球局" icon={<UnorderedListOutline />} />
+          <TabBar.Item key="/notice" title="消息" icon={<BellOutline />} badge={unread ? unread : undefined} />
+          <TabBar.Item key="/profile" title="我的" icon={<UserOutline />} />
+        </TabBar>
+      </div>
     </div>
   )
 }

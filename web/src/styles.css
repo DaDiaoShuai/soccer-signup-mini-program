@@ -1,53 +1,159 @@
-:root { --green: #1a7f4b; --orange: #e67e22; --red: #c0392b; --grey: #78909c; --line: #e5e7eb; --ink: #1f2937; --muted: #6b7280; --bg: #f6f7f9; --shadow-border: 0px 0px 0px 1px oklch(0 0 0 / 0.06), 0px 1px 2px -1px oklch(0 0 0 / 0.06), 0px 2px 4px 0px oklch(0 0 0 / 0.04); --shadow-border-hover: 0px 0px 0px 1px oklch(0 0 0 / 0.08), 0px 1px 2px -1px oklch(0 0 0 / 0.08), 0px 2px 4px 0px oklch(0 0 0 / 0.06); }
+/* styles.css —— Web 应用样式，按小程序 app.wxss / app.json 的设计语言：
+ * 页面底 #f4f5f4、白卡 8px 圆角、主绿 #1a7f4b、绿顶栏、底部 TabBar、
+ * 灰底输入（#f7f7f7，无边框）、细线分隔（#f0f0f0）、大数字指标绿字。
+ * 组件层用 antd-mobile，主色等 token 用 --adm-* 变量对齐小程序。
+ * 刻意与 better-ui 的同心圆角不同：小程序全站卡片统一 8px，这是项目既定规范。
+ */
+:root {
+  --green: #1a7f4b;
+  --green-dark: #146c3c;
+  --green-soft: #dff3e6;
+  --orange: #e67e22;
+  --orange-soft: #fdeeda;
+  --orange-dark: #a85b12;
+  --red: #c0392b;
+  --red-soft: #fdeceb;
+  --red-dark: #b03a2e;
+  --ink: #222;
+  --sub: #666;
+  --muted: #999;
+  --grey: #eceff1;
+  --grey-dark: #5f6b73;
+  --line: #f0f0f0;
+  --page: #f4f5f4;
+  --input-bg: #f7f7f7;
+
+  /* antd-mobile 主题变量（对齐小程序 token） */
+  --adm-color-primary: #1a7f4b;
+  --adm-color-success: #1a7f4b;
+  --adm-color-warning: #e67e22;
+  --adm-color-danger: #c0392b;
+  --adm-color-text: #222;
+  --adm-color-text-secondary: #666;
+  --adm-color-weak: #999;
+  --adm-color-background: #f4f5f4;
+  --adm-color-border: #eeeeee;
+  --adm-font-size-main: 14px;
+  --adm-font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
 * { box-sizing: border-box; }
-html { scroll-padding-top: 104px; }
-body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--ink); }
-.app { max-width: 720px; margin: 0 auto; min-height: 100dvh; background: #fff; }
-.topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: #fff; z-index: 10; }
-.brand { font-weight: 800; font-size: 18px; cursor: pointer; }
-.user-switch { font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
-.user-switch select { padding: 4px; border: 1px solid var(--line); border-radius: 6px; }
-.tabs { display: flex; gap: 4px; padding: 8px 12px; border-bottom: 1px solid var(--line); position: sticky; top: 53px; background: #fff; z-index: 9; }
-.tabs button { flex: 1; padding: 8px 4px; border: 0; background: #f3f4f6; border-radius: 8px; cursor: pointer; font-size: 14px; -webkit-tap-highlight-color: transparent; }
-.page { padding: 16px; }
-h2 { margin: 4px 0 8px; } h3 { margin: 18px 0 8px; } .page > h3 { margin: 28px 0 10px; } .card h3 { margin-top: 2px; } h4 { margin: 20px 0 8px; } .card h4 { margin-top: 12px; }
-.muted { color: var(--muted); } .small { font-size: 12px; }
-.card { border: 1px solid transparent; border-radius: 20px; padding: 12px; margin: 10px 0; background: #fff; box-shadow: var(--shadow-border); transition-property: box-shadow; transition-duration: 150ms; transition-timing-function: ease-out; }
+body { margin: 0; font-family: var(--adm-font-family); background: var(--page); color: var(--ink); font-size: 14px; line-height: 1.5; }
+button { font: inherit; }
+input, select, textarea { font: inherit; }
+a { color: var(--green); }
+
+/* antd-mobile 组件微调：按钮圆角按小程序 12rpx，标签用小程序的柔和底色 */
+.adm-button { --border-radius: 6px; }
+.adm-capsule-tabs { margin-bottom: 12px; }
+.form label > .adm-selector { margin-top: 5px; }
+.adm-tag { --border-radius: 999px; }
+.adm-tag-success { --background-color: var(--green-soft); --text-color: var(--green-dark); --border-color: transparent; }
+.adm-tag-default { --background-color: var(--grey); --text-color: var(--grey-dark); --border-color: transparent; }
+.adm-tag-warning { --background-color: var(--orange-soft); --text-color: var(--orange-dark); --border-color: transparent; }
+.adm-tag-danger { --background-color: var(--red-soft); --text-color: var(--red-dark); --border-color: transparent; }
+.adm-progress-bar { --track-width: 7px; --track-color: var(--grey); --fill-color: var(--green); }
+.adm-progress-bar.orange { --fill-color: var(--orange); }
+.adm-input-element, .adm-text-area-element { color: var(--ink); }
+
+.app { max-width: 720px; margin: 0 auto; min-height: 100dvh; background: var(--page); padding-bottom: calc(64px + env(safe-area-inset-bottom)); scroll-padding-top: 64px; }
+
+/* 顶栏：小程序导航栏样式——绿底白字 */
+.topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; background: var(--green); color: #fff; }
+.brand { font-size: 18px; font-weight: 700; color: #fff; }
+.user-switch { font-size: 13px; color: rgba(255, 255, 255, 0.85); display: flex; align-items: center; gap: 6px; }
+.user-switch select { background: rgba(255, 255, 255, 0.16); color: #fff; border: 0; border-radius: 6px; padding: 6px 8px; }
+.user-switch select option { color: var(--ink); }
+
+main { padding: 12px 12px 0; }
+
+/* 卡片：小程序 .card——白底、8px 圆角、12px 内边距，无阴影 */
+.card { background: #fff; border: 1px solid transparent; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
 .card .card { border-radius: 8px; }
-.card.big { text-align: center; } .card.big.ok { border-color: var(--green); } .card.big.bad { border-color: var(--red); }
+.card.big.ok { border-color: var(--green); }
+.card.big.bad { border-color: var(--red); }
+.card h2 { margin: 0 0 4px; font-size: 17px; }
+.card h3 { margin: 0 0 8px; font-size: 15px; }
+.card h4 { margin: 14px 0 6px; font-size: 14px; }
+.sub { color: var(--sub); font-size: 13px; line-height: 1.5; }
+.muted { color: var(--muted); font-size: 12px; }
+.warn { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; border-radius: 8px; padding: 10px 12px; margin: 8px 0; font-size: 13px; }
+.msg { margin: 8px 0 0; color: var(--green-dark); font-size: 13px; }
+.msg.err { color: var(--red-dark); }
+.empty { text-align: center; color: var(--muted); font-size: 13px; padding: 18px 0; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.spacer { flex: 1; }
+
+/* 首页 hero：白卡 + 主操作（移动端满宽） */
+.hero { background: #fff; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+.hero h1 { margin: 0 0 4px; font-size: 19px; }
+.hero p { margin: 0 0 10px; color: var(--sub); font-size: 13px; }
+
+/* 球局卡片：状态行 + 进度条 */
+.game-status { font-weight: 700; font-size: 15px; margin: 8px 0 4px; }
+.progress-wrap { margin-top: 6px; }
+.venue { font-weight: 700; font-size: 15px; }
+.game-card { cursor: pointer; }
+
+/* 指标：小程序 .metric——大数字绿字、居中 */
+.stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+.stat-row > div { text-align: center; }
+.stat-row b { display: block; font-size: 26px; font-weight: 700; line-height: 1.2; color: var(--green); }
+.stat-row span { display: block; color: var(--sub); font-size: 12px; margin-top: 2px; }
+@media (max-width: 480px) { .stat-row { grid-template-columns: repeat(2, 1fr); } }
+
+/* 按钮组 */
+.btn-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+.btn-row .adm-button { flex: 1 1 40%; }
+.btn-row .adm-button:only-child { flex-basis: 100%; }
+
+/* 表单：小程序 .input——灰底、无边框、10px 圆角；标签 #555 */
+.form label { display: block; color: #555; font-size: 13px; margin: 14px 0; }
+.form label > input, .form label > select, .form label > textarea,
+.form label > .adm-input, .form label > .adm-text-area,
+.form .adm-input, .form .adm-text-area { display: block; width: 100%; margin-top: 5px; }
+.form input, .form select, .form textarea { background: var(--input-bg); border: 0; border-radius: 10px; padding: 10px 12px; width: 100%; }
+.form input[type="date"], .form input[type="time"] { min-height: 40px; }
+.form .adm-input, .form .adm-text-area { background: var(--input-bg); border-radius: 10px; padding: 0 12px; }
+.form .adm-input { min-height: 40px; }
+.form .adm-text-area { padding: 8px 12px; }
+.form .adm-text-area .adm-text-area-element { min-height: 70px; }
+.field-note { color: var(--muted); font-size: 12px; margin-top: 4px; }
+
+/* 卡片内的原生控件（发起人代签行等，不在 .form 里） */
+.card input, .card select, .card textarea { background: var(--input-bg); border: 0; border-radius: 10px; padding: 10px 12px; width: 100%; }
+.card .adm-input { background: var(--input-bg); border-radius: 10px; padding: 0 12px; min-height: 40px; }
+.card .adm-text-area { background: var(--input-bg); border-radius: 10px; padding: 8px 12px; }
+.card .adm-text-area .adm-text-area-element { min-height: 70px; }
+.row2 { display: flex; gap: 8px; }
+.row2 > * { flex: 1; min-width: 0; }
+@media (max-width: 560px) { .row2 { flex-direction: column; } }
+.small { font-size: 12px; }
 .big-num { font-size: 22px; font-weight: 800; }
-.game-card { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-@media (hover: hover) { .game-card:hover { border-color: var(--green); box-shadow: var(--shadow-border-hover); } }
-.row { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .row > * { min-width: 0; }
-.row2 { display: flex; gap: 8px; } .row2 > * { flex: 1; min-width: 0; }
-.progress { height: 8px; background: #eef2f0; border-radius: 4px; overflow: hidden; margin: 8px 0; }
-.progress i { display: block; height: 100%; background: var(--green); }
-.tag { font-size: 12px; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
-.tag-green { background: #dff3e6; color: var(--green); } .tag-grey { background: #eceff1; color: #546e7a; } .tag-orange { background: #fdeeda; color: #b45309; } .tag-red { background: #fde8e8; color: var(--red); }
-.btn { padding: 9px 14px; border-radius: 9px; border: 1px solid var(--line); background: #fff; cursor: pointer; font-size: 14px; margin: 4px 4px 4px 0; -webkit-tap-highlight-color: transparent; }
-.btn-icon { padding-inline-start: 12px; }
-.btn-icon svg { width: 1em; height: 1em; vertical-align: -0.125em; }
-.btn.primary { background: var(--green); color: #fff; border-color: var(--green); }
-.btn.danger { color: var(--red); border-color: #f1c0c0; }
-.btn.small { padding: 5px 10px; font-size: 13px; }
-.btn-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0; } .btn-row .btn { margin: 0; }
-.game-status { font-weight: 700; font-size: 15px; margin-top: 8px; }
-.team-card { background: #f6f7f9; box-shadow: none; }
-.roster-list { margin: 4px 0 8px; }
-.roster-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 2px; border-bottom: 1px solid var(--line); } .roster-row > * { min-width: 0; }
-.roster-list .roster-row:last-child { border-bottom: 0; }
-.seg { display: flex; gap: 6px; margin: 16px 0; } .seg button { flex: 1; padding: 8px; border: 1px solid var(--line); background: #fff; border-radius: 8px; cursor: pointer; -webkit-tap-highlight-color: transparent; } .seg button.on { background: var(--green); color: #fff; border-color: var(--green); }
-.stat-row { display: flex; gap: 8px; margin: 10px 0; } .stat-row > div { flex: 1; text-align: center; border: 1px solid transparent; border-radius: 8px; padding: 10px 4px; box-shadow: var(--shadow-border); } .stat-row b { display: block; font-size: 20px; } .stat-row span { font-size: 12px; color: var(--muted); }
-.form label { display: block; margin: 12px 0; font-size: 14px; }
-.form input, .form select, textarea, input, select { width: 100%; padding: 9px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; margin-top: 4px; }
-textarea { resize: vertical; }
-.hero { background: #eef7f1; border-radius: 20px; padding: 16px; margin-bottom: 8px; }
-.hero p { margin: 4px 0 12px; }
-.empty { color: var(--muted); text-align: center; }
-.warn { border-color: var(--orange); background: #fff8f0; } .warn-text { color: #b45309; }
-.share-card pre { white-space: pre-wrap; font-family: inherit; background: #f9fafb; padding: 12px; border-radius: 8px; }
-.notice-item { cursor: pointer; } .notice-item.unread { border-left: 4px solid var(--orange); }
-.footer { padding: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; }
-.leaflet-marker-dot { background: transparent; border: 0; }
-@media (max-width: 560px) { .row2 { flex-direction: column; } .hero .btn.primary, .form > .btn.primary { width: 100%; } }
-@media (max-width: 480px) { .stat-row { flex-wrap: wrap; } .stat-row > div { flex-basis: 40%; } }
+.warn-text { color: #b45309; }
+
+/* 列表行：细线分隔 */
+.roster-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.roster-row:last-child { border-bottom: 0; }
+.team-card { background: var(--grey); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+.team-card h4 { margin: 0 0 4px; }
+.queue { margin: 6px 0 0; padding-left: 18px; color: var(--sub); font-size: 13px; }
+
+/* 地图 */
+.map { width: 100%; border-radius: 8px; }
+.map-lead { display: block; width: 100%; }
+.map-bleed { margin: 0 -12px; border-radius: 0; }
+.leaflet-marker-dot { border-radius: 999px; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35); }
+
+/* 申诉与通知 */
+.notice-item { border-left: 3px solid transparent; }
+.notice-item.unread { border-left-color: var(--orange); }
+.share-card { margin-top: 8px; }
+.share-card pre { background: var(--input-bg); padding: 10px; border-radius: 8px; white-space: pre-wrap; font-size: 13px; margin: 0 0 8px; }
+
+/* 页脚 */
+.footer { text-align: center; color: var(--muted); font-size: 12px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+
+/* 底部 TabBar：小程序 tabBar——白底、灰字、选中绿 */
+.tabbar { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 720px; z-index: 20; background: #fff; border-top: 1px solid var(--line); }
+.tabbar .adm-tab-bar { --color: #888; --active-color: var(--green); }
+.tabbar .adm-tab-bar-item-icon { font-size: 22px; }
